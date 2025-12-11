@@ -1,6 +1,28 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: "cafe S3 template"
+Description: "Cafe S3 template"
 
 Resources:
   S3Bucket:
     Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    Properties:
+      WebsiteConfiguration:
+        IndexDocument: index.html
+
+  S3BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref S3Bucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublicReadGetObject
+            Effect: Allow
+            Principal: "*"
+            Action: "s3:GetObject"
+            Resource: !Sub "${S3Bucket.Arn}/*"
+
+Outputs:
+  WebsiteURL:
+    Description: "URL of the static website hosted in S3"
+    Value: !GetAtt S3Bucket.WebsiteURL
